@@ -2,6 +2,8 @@
 
 一个零依赖的静态 AI 实践知识库，记录 Codex、OpenAI API、CCSwitch 与可复用工作流。
 
+线上地址：<https://dingbr123.github.io/applicableai.notes/>
+
 ## 功能
 
 - 中文全文搜索（标题、摘要、标签与关键词）
@@ -65,6 +67,8 @@ py -m http.server 8080
 ```text
 https://<github-username>.github.io/<repository-name>/
 ```
+
+当前仓库发布地址为 `https://dingbr123.github.io/applicableai.notes/`。
 
 站点内部资源均使用相对路径，因此无需修改即可发布到账号主站或项目子路径。
 
