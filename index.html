@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173f32">
+  <meta name="description" content="applicableai.notes：关于 Codex、OpenAI API、CCSwitch 与 AI 工作流的实用知识笔记。">
+  <meta property="og:title" content="applicableai.notes">
+  <meta property="og:description" content="把零散的 AI 工具，整理成可复用的能力。">
+  <meta property="og:type" content="website">
+  <title>applicableai.notes · AI 实践知识库</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem("aan-theme");
+      var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = saved || (dark ? "dark" : "light");
+    }());
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="reading-line" id="reading-line" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#home" data-route="home" aria-label="applicableai.notes 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 34 34" focusable="false">
+          <path d="M8 9.5h11.5a6 6 0 0 1 6 6V26H14a6 6 0 0 1-6-6V9.5Z"></path>
+          <path d="M13 14h10M13 18h7"></path>
+          <circle cx="25.5" cy="8.5" r="3"></circle>
+        </svg>
+      </span>
+      <span>applicableai<span class="brand-dot">.</span>notes</span>
+    </a>
+
+    <button class="search-trigger" id="search-trigger" type="button" aria-label="搜索知识库">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg>
+      <span>搜索笔记、命令或概念</span>
+      <kbd>⌘ K</kbd>
+    </button>
+
+    <nav class="header-actions" aria-label="页面操作">
+      <a class="header-link" href="#paths" data-route="home">学习路径</a>
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"></path></svg>
+      </button>
+      <button class="menu-button" id="menu-toggle" type="button" aria-label="打开目录" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar" aria-label="知识库目录">
+      <div class="sidebar-inner">
+        <p class="sidebar-label">知识库</p>
+        <nav class="side-nav" aria-label="主导航">
+          <a class="side-link is-active" href="#home" data-route="home">
+            <span class="side-icon">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"></path><path d="M5 10v10h14V10M9 20v-6h6v6"></path></svg>
+            </span>
+            学习首页
+          </a>
+          <a class="side-link" href="#paths" data-route="home">
+            <span class="side-icon">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"></circle><circle cx="18" cy="18" r="2"></circle><path d="M8 6h4a3 3 0 0 1 3 3v5M10 18H8a2 2 0 0 1-2-2V8"></path></svg>
+            </span>
+            学习路径
+          </a>
+          <a class="side-link" href="#library" data-filter-link="all" data-route="home">
+            <span class="side-icon">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"></path><path d="M4 19a2 2 0 0 1 2-2h14M8 7h8"></path></svg>
+            </span>
+            全部笔记
+          </a>
+        </nav>
+
+        <p class="sidebar-label sidebar-label-spaced">专题</p>
+        <nav class="topic-nav" aria-label="专题筛选">
+          <button class="topic-link" type="button" data-filter="codex"><span class="topic-dot codex"></span>Codex <span class="topic-count">05</span></button>
+          <button class="topic-link" type="button" data-filter="api"><span class="topic-dot api"></span>API <span class="topic-count">05</span></button>
+          <button class="topic-link" type="button" data-filter="ccswitch"><span class="topic-dot ccswitch"></span>CCSwitch <span class="topic-count">03</span></button>
+          <button class="topic-link" type="button" data-filter="workflow"><span class="topic-dot workflow"></span>工作流 <span class="topic-count">04</span></button>
+        </nav>
+
+        <div class="sidebar-note">
+          <span class="note-pin" aria-hidden="true"></span>
+          <p>知识不是收藏</p>
+          <span>理解 → 实践 → 复盘 → 再使用</span>
+        </div>
+        <p class="sidebar-meta">持续更新 · 2026.12</p>
+      </div>
+    </aside>
+
+    <main id="main" class="main-content">
+      <div id="home-view">
+        <section class="hero" id="home">
+          <div class="hero-copy">
+            <div class="eyebrow"><span></span> Applied AI Field Notes</div>
+            <h1>把零散的工具，<br>变成<span class="marker">可复用</span>的能力。</h1>
+            <p class="hero-lead">关于 Codex、OpenAI API、CCSwitch 和 AI 工作流的实践笔记。少一点收藏，多一点真正跑通的流程。</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#library" data-route="home">
+                开始探索
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+              </a>
+              <button class="button button-ghost" type="button" data-open-article="codex-workflow">
+                推荐阅读
+                <span>↗</span>
+              </button>
+            </div>
+            <div class="hero-stats" aria-label="知识库概况">
+              <div><strong>17</strong><span>实践笔记</span></div>
+              <div><strong>04</strong><span>学习路径</span></div>
+              <div><strong>17</strong><span>代码示例</span></div>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-label="知识地图插画">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="knowledge-card card-main">
+              <div class="card-topline"><span>本周笔记</span><span class="status-dot">LIVE</span></div>
+              <h2>Agent 工作流<br>检查清单</h2>
+              <ul>
+                <li class="done"><span>01</span>给出清晰上下文</li>
+                <li class="done"><span>02</span>先计划再执行</li>
+                <li><span>03</span>用测试验证结果</li>
+                <li><span>04</span>记录有效提示词</li>
+              </ul>
+            </div>
+            <div class="knowledge-card card-code">
+              <span class="code-label">TERMINAL</span>
+              <code>$ codex</code>
+              <span class="code-line"></span>
+              <span class="code-line short"></span>
+            </div>
+            <div class="knowledge-card card-topic">
+              <span class="tiny-label">CONNECTED</span>
+              <strong>01</strong>
+              <span>知识之间<br>要产生连接</span>
+            </div>
+            <div class="floating-note">理解一个概念的最好方式：把它用起来。</div>
+          </div>
+        </section>
+
+        <section class="knowledge-map" aria-labelledby="map-title">
+          <div class="section-heading">
+            <div>
+              <p class="kicker">KNOWLEDGE MAP</p>
+              <h2 id="map-title">从工具，到方法，再到系统</h2>
+            </div>
+            <p>按实际问题进入，不必从头读起。</p>
+          </div>
+          <div class="map-grid">
+            <button class="map-card map-codex" type="button" data-filter="codex">
+              <span class="map-index">01 / CODEX</span>
+              <span class="map-icon">
+                <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M9 10h10l4 4v8H13l-4-4v-8Z"></path><path d="m14 15 2 2-2 2M18 19h3"></path></svg>
+              </span>
+              <strong>开始使用 Codex</strong>
+              <span>从第一条指令，到可靠的工程协作。</span>
+              <em>5 篇笔记 →</em>
+            </button>
+            <button class="map-card map-api" type="button" data-filter="api">
+              <span class="map-index">02 / API</span>
+              <span class="map-icon">
+                <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M11 7 4 16l7 9M21 7l7 9-7 9M18 6l-4 20"></path></svg>
+              </span>
+              <strong>构建 API 应用</strong>
+              <span>从 Responses API 到可靠的错误处理。</span>
+              <em>5 篇笔记 →</em>
+            </button>
+            <button class="map-card map-switch" type="button" data-filter="ccswitch">
+              <span class="map-index">03 / CCSWITCH</span>
+              <span class="map-icon">
+                <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M7 11h16M20 7l4 4-4 4M25 21H9M12 17l-4 4 4 4"></path></svg>
+              </span>
+              <strong>管理模型供应</strong>
+              <span>安全切换 Claude Code 与 Codex 配置。</span>
+              <em>3 篇笔记 →</em>
+            </button>
+            <button class="map-card map-flow" type="button" data-filter="workflow">
+              <span class="map-index">04 / WORKFLOW</span>
+              <span class="map-icon">
+                <svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="8" cy="9" r="3"></circle><circle cx="24" cy="16" r="3"></circle><circle cx="8" cy="24" r="3"></circle><path d="M11 9h5a4 4 0 0 1 4 4v0M21 18h-5a4 4 0 0 0-4 4v0"></path></svg>
+              </span>
+              <strong>搭建 AI 工作流</strong>
+              <span>让提示词、上下文和验证形成闭环。</span>
+              <em>4 篇笔记 →</em>
+            </button>
+          </div>
+        </section>
+
+        <section class="library" id="library" aria-labelledby="library-title">
+          <div class="section-heading library-heading">
+            <div>
+              <p class="kicker">FIELD NOTES</p>
+              <h2 id="library-title">最近整理的笔记</h2>
+            </div>
+            <div class="filter-row" role="group" aria-label="按专题筛选笔记">
+              <button class="filter-chip is-active" type="button" data-filter="all">全部</button>
+              <button class="filter-chip" type="button" data-filter="codex">Codex</button>
+              <button class="filter-chip" type="button" data-filter="api">API</button>
+              <button class="filter-chip" type="button" data-filter="ccswitch">CCSwitch</button>
+              <button class="filter-chip" type="button" data-filter="workflow">工作流</button>
+            </div>
+          </div>
+          <div class="article-grid" id="article-grid" aria-live="polite"></div>
+          <div class="empty-state" id="empty-state" hidden>
+            <span>∅</span>
+            <h3>这个分类还没有笔记</h3>
+            <p>换一个专题继续看看。</p>
+          </div>
+        </section>
+
+        <section class="paths" id="paths" aria-labelledby="paths-title">
+          <div class="section-heading">
+            <div>
+              <p class="kicker">LEARNING PATHS</p>
+              <h2 id="paths-title">不知道该从哪里开始？</h2>
+            </div>
+            <p>选择一条路径，按顺序建立可迁移的能力。</p>
+          </div>
+          <div class="path-layout">
+            <article class="path-feature">
+              <span class="path-label">RECOMMENDED · 7 DAYS</span>
+              <h3>从会聊天，到会交付</h3>
+              <p>先学会与编码代理协作，再把同一套方法迁移到 API 和真实产品中。</p>
+              <div class="path-steps">
+                <button type="button" class="path-step" data-step="codex-start" data-open-article="codex-tour"><span>01</span><div><strong>认识 Codex</strong><small>理解 CLI、IDE 与云端边界</small></div></button>
+                <button type="button" class="path-step" data-step="context" data-open-article="codex-context"><span>02</span><div><strong>准备上下文</strong><small>用 AGENTS.md 建立项目约定</small></div></button>
+                <button type="button" class="path-step" data-step="loop" data-open-article="codex-workflow"><span>03</span><div><strong>跑通闭环</strong><small>探索、计划、实现、验证</small></div></button>
+                <button type="button" class="path-step" data-step="api" data-open-article="api-first-call"><span>04</span><div><strong>连接 API</strong><small>完成第一次 Responses 调用</small></div></button>
+              </div>
+              <div class="path-progress">
+                <div class="progress-copy"><span>我的进度</span><strong id="path-progress-copy">0 / 4</strong></div>
+                <div class="progress-track" role="progressbar" aria-label="推荐学习路径进度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span id="path-progress-bar"></span></div>
+              </div>
+            </article>
+            <div class="path-side">
+              <article class="path-mini" data-mini-path="api">
+                <span>02</span>
+                <div>
+                  <p>API BUILDER</p>
+                  <h3>把原型做成产品</h3>
+                  <small>Responses API · 流式输出 · 安全</small>
+                </div>
+                <button type="button" aria-label="查看 API 学习路径" data-filter="api">→</button>
+              </article>
+              <article class="path-mini" data-mini-path="switch">
+                <span>03</span>
+                <div>
+                  <p>TOOL OPS</p>
+                  <h3>管好你的模型供应</h3>
+                  <small>CCSwitch · 配置备份 · 故障排查</small>
+                </div>
+                <button type="button" aria-label="查看 CCSwitch 学习路径" data-filter="ccswitch">→</button>
+              </article>
+              <div class="principles-note">
+                <span>三条原则</span>
+                <ol>
+                  <li>先定义验收标准</li>
+                  <li>让上下文可复现</li>
+                  <li>验证结果后再相信</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="closing">
+          <span class="closing-mark">“</span>
+          <p>工具会不断变化，<br><strong>可复用的方法不会。</strong></p>
+          <span>applicableai.notes · 写给真正动手的人</span>
+        </section>
+      </div>
+
+      <section class="article-view" id="article-view" aria-labelledby="article-title" hidden>
+        <button class="back-button" type="button" id="article-back">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+          返回知识库
+        </button>
+        <div class="article-layout">
+          <article class="article-paper">
+            <header class="article-header">
+              <div class="article-meta" id="article-meta"></div>
+              <h1 id="article-title"></h1>
+              <p id="article-description"></p>
+              <div class="article-actions">
+                <button class="button button-ghost" type="button" id="article-complete">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg>
+                  <span>标记为已读</span>
+                </button>
+                <button class="button button-ghost" type="button" id="article-share">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8.5 13.5 15 17M15 7 8.5 10.5"></path><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle></svg>
+                  <span>复制链接</span>
+                </button>
+              </div>
+            </header>
+            <div class="article-body" id="article-body"></div>
+            <footer class="article-footer">
+              <div>
+                <span class="tiny-label">NEXT STEP</span>
+                <h3>把一个知识点真正用起来</h3>
+                <p>打开编辑器或终端，用 15 分钟跑一遍。遇到偏差时，把上下文、输入和结果一起记录下来。</p>
+              </div>
+              <nav class="article-nav" id="article-nav" aria-label="相邻文章"></nav>
+            </footer>
+          </article>
+          <aside class="article-aside">
+            <div class="toc">
+              <span>本文目录</span>
+              <nav id="article-toc" aria-label="本文目录"></nav>
+            </div>
+            <div class="article-source">
+              <span>参考资料</span>
+              <p id="article-sources"></p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <a class="brand" href="#home" data-route="home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 34 34" focusable="false"><path d="M8 9.5h11.5a6 6 0 0 1 6 6V26H14a6 6 0 0 1-6-6V9.5Z"></path><path d="M13 14h10M13 18h7"></path><circle cx="25.5" cy="8.5" r="3"></circle></svg>
+        </span>
+        applicableai<span class="brand-dot">.</span>notes
+      </a>
+      <p>记录 AI 工具真正可用的那一面。</p>
+    </div>
+    <div class="footer-links">
+      <div><span>专题</span><a href="#library" data-filter-link="codex" data-route="home">Codex</a><a href="#library" data-filter-link="api" data-route="home">API</a><a href="#library" data-filter-link="ccswitch" data-route="home">CCSwitch</a></div>
+      <div><span>官方资料</span><a href="https://developers.openai.com/codex/" target="_blank" rel="noreferrer">OpenAI Codex</a><a href="https://developers.openai.com/api/docs/" target="_blank" rel="noreferrer">OpenAI API</a><a href="https://github.com/farion1231/cc-switch" target="_blank" rel="noreferrer">CCSwitch</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 applicableai.notes</span><span>Built for practice, not collection.</span></div>
+  </footer>
+
+  <dialog class="search-dialog" id="search-dialog">
+    <div class="search-box">
+      <div class="search-field">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4"></path></svg>
+        <input id="search-input" type="search" placeholder="搜索：Codex、Responses API、切换模型…" autocomplete="off" aria-label="搜索知识库">
+        <button type="button" id="search-close" aria-label="关闭搜索">ESC</button>
+      </div>
+      <div class="search-hints">
+        <span>快速开始</span>
+        <button type="button" data-search-term="Codex">Codex</button>
+        <button type="button" data-search-term="API Key">API Key</button>
+        <button type="button" data-search-term="切换">切换供应商</button>
+        <button type="button" data-search-term="测试">测试与验证</button>
+      </div>
+      <div class="search-results" id="search-results"></div>
+      <div class="search-footer"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./assets/content.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
