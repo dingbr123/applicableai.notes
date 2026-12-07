@@ -1,13 +1,15 @@
 # applicableai.notes
 
-一个零依赖的静态 AI 实践知识库，记录 Codex、OpenAI API、CCSwitch 与可复用工作流。
+一个零依赖的静态 AI 实践知识库，记录 Codex、OpenAI API、DeepSeek、CCSwitch、GitHub 与可复用工作流。
 
 线上地址：<https://dingbr123.github.io/applicableai.notes/>
 
 ## 功能
 
 - 中文全文搜索（标题、摘要、标签与关键词）
-- Codex / API / CCSwitch / Workflow 专题筛选
+- Codex / API / CCSwitch / Workflow / GitHub 专题筛选
+- DeepSeek 原生 Responses API 与 Codex + CCSwitch 接入
+- GitHub CLI、Actions、Pull Request 与 Pages 协作流程
 - 深链接文章页与自动目录
 - 深浅色主题、键盘搜索、代码一键复制
 - 响应式布局和基础无障碍支持

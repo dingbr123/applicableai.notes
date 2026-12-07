@@ -19,6 +19,8 @@
   --blue-soft: #d9e8eb;
   --violet: #8d82a8;
   --violet-soft: #e6e1ef;
+  --github: #58625c;
+  --github-soft: #e1e6e0;
   --code-bg: #14231c;
   --code-ink: #e8efdf;
   --shadow: 0 24px 60px rgba(34, 42, 36, 0.1);
@@ -49,6 +51,8 @@
   --blue-soft: #23383c;
   --violet: #b5accb;
   --violet-soft: #302b3c;
+  --github: #b3beb5;
+  --github-soft: #27322b;
   --code-bg: #0b110e;
   --code-ink: #eaf2e7;
   --shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
@@ -416,6 +420,10 @@ kbd {
 
 .topic-dot.workflow {
   background: var(--yellow);
+}
+
+.topic-dot.github {
+  background: var(--github);
 }
 
 .topic-count {
@@ -941,6 +949,12 @@ kbd {
 
 .map-flow {
   background: color-mix(in srgb, var(--violet-soft) 55%, var(--paper));
+}
+
+.map-github {
+  grid-column: 1 / -1;
+  min-height: 195px;
+  background: color-mix(in srgb, var(--github-soft) 55%, var(--paper));
 }
 
 .map-index {

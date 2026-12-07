@@ -2,10 +2,318 @@ window.AAN_CATEGORIES = {
   codex: { label: "Codex", color: "var(--forest-light)" },
   api: { label: "API", color: "var(--blue)" },
   ccswitch: { label: "CCSwitch", color: "var(--coral)" },
-  workflow: { label: "Workflow", color: "var(--yellow)" }
+  workflow: { label: "Workflow", color: "var(--yellow)" },
+  github: { label: "GitHub", color: "var(--github)" }
 };
 
 window.AAN_ARTICLES = [
+  {
+    id: "deepseek-codex-ccswitch",
+    title: "DeepSeek 接入 Codex：用 CCSwitch 完成原生直连",
+    description: "新版 DeepSeek 已支持原生 Responses API。通过 CCSwitch 预设配置供应商、模型目录和认证，再用一条真实任务完成验收。",
+    category: "ccswitch",
+    tag: "DeepSeek",
+    read: 9,
+    date: "2026-12-07",
+    featured: true,
+    keywords: ["DeepSeek", "Codex", "CCSwitch", "deepseek-flash", "deepseek-v4-pro", "Responses API", "模型供应商"],
+    sources: [
+      { label: "DeepSeek · Codex 集成", url: "https://api-docs.deepseek.com/quick_start/agent_integrations/codex/" },
+      { label: "CCSwitch · DeepSeek 路由指南", url: "https://github.com/farion1231/cc-switch/blob/main/docs/guides/codex-deepseek-routing-guide-zh.md" }
+    ],
+    html: `
+      <h2>先看清楚：现在通常不需要中转</h2>
+      <p>DeepSeek API 当前原生支持 Responses API，Codex 可以直接连接 <code>https://api.deepseek.com</code>。CCSwitch 3.19.1 之后的 DeepSeek 预设也改为原生直连，3.20.4 起默认模型为 <code>deepseek-flash</code>。</p>
+      <table class="comparison-table">
+        <thead><tr><th>你的配置</th><th>是否需要本地路由</th><th>建议</th></tr></thead>
+        <tbody>
+          <tr><td>用新版预设新建 DeepSeek</td><td>不需要</td><td>直接选模型、激活并重启 Codex</td></tr>
+          <tr><td>3.19.1 以前保存的旧 DeepSeek 卡片</td><td>通常是</td><td>把上游格式改为“Responses（原生）”，或重新用预设建立</td></tr>
+          <tr><td>其他只提供 Chat Completions 的供应商</td><td>需要</td><td>由 CCSwitch 本地路由转换协议</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><span class="callout-icon">i</span><p>判断旧卡片是否仍走中转，先看 Codex 供应商卡片有没有“需要路由”徽章。升级 CCSwitch 不会自动改变已保存卡片的协议格式。</p></div>
+      <h2>准备工作</h2>
+      <ol class="step-list">
+        <li>在 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer">DeepSeek Platform</a> 创建独立 API Key，并确认账户余额。</li>
+        <li>安装最新版 CCSwitch 与 Codex CLI。需要 Alpha Search 时，DeepSeek 官方脚本要求 Codex 0.164 或更新。</li>
+        <li>先启动一次 Codex，确保 <code>~/.codex/config.toml</code> 目录结构存在。</li>
+        <li>备份现有 <code>~/.codex</code>，尤其是已经稳定工作的第三方供应商配置。</li>
+      </ol>
+      <h2>用 CCSwitch 预设接入</h2>
+      <ol class="step-list">
+        <li>打开 CCSwitch，切换到顶部的 <strong>Codex</strong> 标签。</li>
+        <li>点击添加供应商，在预设列表选择 <strong>DeepSeek</strong>。</li>
+        <li>填入 API Key。预设会带好 Base URL、模型菜单和“Responses（原生）”格式。</li>
+        <li>选择默认模型：<code>deepseek-flash</code> 或 <code>deepseek-v4-pro</code>。</li>
+        <li>保存后点击“启用/接管”，随后完全退出旧 Codex 会话并重新启动。</li>
+        <li>进入项目目录执行 <code>codex</code>，用 <code>/model</code> 检查模型来自 DeepSeek 预设。</li>
+      </ol>
+      <p>如果卡片没有“需要路由”徽章，就不要再打开本地路由。请求会从 Codex 直接发往 DeepSeek，少一层进程、端口和故障点。</p>
+      <h2>改造旧 DeepSeek 卡片</h2>
+      <p>如果已有卡片带有“需要路由”徽章，可以在编辑供应商时打开高级选项，把“上游格式”改为 <code>Responses（原生）</code>。下次切换到它时，CCSwitch 会套用 DeepSeek 官方模型目录。</p>
+      <p>更稳妥的做法通常是保留旧卡片作备份，新建一张 DeepSeek 预设卡片。旧卡片可能保存了旧的上下文窗口、模型行或认证方式，直接覆盖后不容易判断问题来自哪里。</p>
+      <h2>不经过 CCSwitch 时的手动配置</h2>
+      <p>DeepSeek 官方也提供直接修改 Codex 配置的方式。核心是把供应商协议设为 Responses，并指定模型目录；如果你使用 CCSwitch，就优先让工具生成这些内容，减少手写错误。</p>
+      <div class="code-block"><div class="code-header"><span>~/.codex/config.toml · 结构示意</span><button class="copy-button" type="button">复制</button></div><pre><code>model = "deepseek-flash"
+model_provider = "deepseek"
+model_reasoning_effort = "high"
+model_catalog_json = "~/.codex/models.json"
+
+[model_providers.deepseek]
+name = "deepseek"
+base_url = "https://api.deepseek.com/"
+wire_api = "responses"
+experimental_bearer_token = "&lt;YOUR_DEEPSEEK_API_KEY&gt;"
+</code></pre></div>
+      <div class="callout"><span class="callout-icon">!</span><p>DeepSeek 官方手动配置会把 Key 写入 <code>experimental_bearer_token</code>。这个文件绝不能提交到 Git、云盘或公开截图。使用 CCSwitch 的预设管理可以降低反复手改配置的风险。</p></div>
+      <h2>验收不是看“连接成功”</h2>
+      <p>在项目目录发一条小任务，至少验证模型、文件读取和工具调用：</p>
+      <div class="code-block"><div class="code-header"><span>ACCEPTANCE PROMPT</span><button class="copy-button" type="button">复制</button></div><pre><code>不要修改文件。
+1. 读取当前目录名与 package.json 中的项目名。
+2. 回答当前使用的模型。
+3. 如果无法读取文件，说明具体限制。
+4. 给出不超过 3 行的结果。</code></pre></div>
+      <h2>常见问题</h2>
+      <table class="comparison-table">
+        <thead><tr><th>现象</th><th>优先检查</th></tr></thead>
+        <tbody>
+          <tr><td>401 / 403</td><td>Key 是否完整、是否过期、DeepSeek 账户是否可用</td></tr>
+          <tr><td>404 / 找不到 responses</td><td>是否错误地开启了本地路由，或 Base URL 末尾被拼成了 /chat/completions</td></tr>
+          <tr><td>模型没有出现在菜单</td><td>完全重启 Codex，检查 models.json 和当前供应商</td></tr>
+          <tr><td>旧会话像消失了</td><td>Codex 会按登录方式分组历史；切回原配置即可看到原会话组</td></tr>
+          <tr><td>工具调用 400</td><td>升级 CCSwitch 与 Codex，检查是否仍在使用旧 Chat 中转配置</td></tr>
+        </tbody>
+      </table>
+      <p>切换模型供应商属于运行时配置变更。验收时应同时检查一次成功请求、一次文件读取、一个工具调用和一次重启后的持久化，才算完整通过。</p>
+    `
+  },
+  {
+    id: "deepseek-api",
+    title: "DeepSeek API 入门：原生 Responses 与模型选择",
+    description: "用 OpenAI SDK 连接 DeepSeek，理解 deepseek-flash 和 deepseek-v4-pro 的差异，以及哪些 OpenAI 能力并非完全等价。",
+    category: "api",
+    tag: "DeepSeek",
+    read: 7,
+    date: "2026-12-07",
+    featured: true,
+    keywords: ["DeepSeek API", "deepseek-flash", "deepseek-v4-pro", "Responses API", "OpenAI SDK", "推理模型"],
+    sources: [
+      { label: "DeepSeek · First API Call", url: "https://api-docs.deepseek.com/" },
+      { label: "DeepSeek · Responses API", url: "https://api-docs.deepseek.com/guides/responses_api/" },
+      { label: "DeepSeek · Models & Pricing", url: "https://api-docs.deepseek.com/quick_start/pricing/" }
+    ],
+    html: `
+      <h2>当前最小连接信息</h2>
+      <table class="comparison-table">
+        <thead><tr><th>配置</th><th>值</th></tr></thead>
+        <tbody>
+          <tr><td>OpenAI 兼容 Base URL</td><td><code>https://api.deepseek.com</code></td></tr>
+          <tr><td>Anthropic 格式</td><td><code>https://api.deepseek.com/anthropic</code></td></tr>
+          <tr><td>模型</td><td><code>deepseek-flash</code>、<code>deepseek-v4-pro</code></td></tr>
+          <tr><td>认证</td><td>Bearer API Key</td></tr>
+        </tbody>
+      </table>
+      <p>DeepSeek 同时提供 OpenAI 与 Anthropic 兼容格式。本文使用 OpenAI SDK 的 Responses 接口，因为它与 Codex 的接入方式一致。</p>
+      <h2>第一次 Responses 调用</h2>
+      <div class="code-block"><div class="code-header"><span>PYTHON</span><button class="copy-button" type="button">复制</button></div><pre><code>pip install openai
+</code></pre></div>
+      <div class="code-block"><div class="code-header"><span>PYTHON</span><button class="copy-button" type="button">复制</button></div><pre><code>import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["DEEPSEEK_API_KEY"],
+    base_url="https://api.deepseek.com",
+)
+
+response = client.responses.create(
+    model="deepseek-flash",
+    instructions="先给结论，再用不超过三点解释。",
+    input="什么时候应该把任务交给编码代理？",
+)
+
+print(response.output_text)
+print(response.usage)
+</code></pre></div>
+      <p>同一个 OpenAI SDK 只替换了 <code>api_key</code> 与 <code>base_url</code>，调用路径仍是 Responses。不要把 DeepSeek 的 Base URL 和 OpenAI 的 Key 混在同一个客户端里。</p>
+      <h2>两个模型怎么选</h2>
+      <table class="comparison-table">
+        <thead><tr><th>场景</th><th>deepseek-flash</th><th>deepseek-v4-pro</th></tr></thead>
+        <tbody>
+          <tr><td>日常 Agent 与代码</td><td>默认选择，速度与成本更均衡</td><td>复杂推理时再升级</td></tr>
+          <tr><td>图片输入</td><td>支持</td><td>当前不声明支持视觉</td></tr>
+          <tr><td>服务端 web_search</td><td>Responses 工具中忽略</td><td>支持</td></tr>
+          <tr><td>上下文</td><td>官方文档当前标注 1M</td><td>官方文档当前标注 1M</td></tr>
+          <tr><td>优先目标</td><td>批量、交互、常规工程任务</td><td>高难推理与长链路分析</td></tr>
+        </tbody>
+      </table>
+      <p>模型能力、价格和上下文会调整，上线前应先查当前 Models &amp; Pricing，再用自己的真实任务做 A/B 对比，而不是只依据模型名称判断。</p>
+      <h2>兼容不等于完全等价</h2>
+      <p>DeepSeek 的 Responses 响应结构与 OpenAI 接近，但仍是独立 API。当前文档明确说明它是无状态接口：不支持 <code>previous_response_id</code>、<code>conversation</code>、<code>store</code>、background 和部分 OpenAI 内置工具。未支持参数通常会被忽略。</p>
+      <ul>
+        <li>多轮对话需要由客户端自行保存并重新发送相关历史。</li>
+        <li>不要假设 <code>file_search</code>、<code>computer_use</code>、<code>mcp</code> 等工具会自动工作。</li>
+        <li>结构化输出、函数调用和 custom <code>apply_patch</code> 要分别做集成测试。</li>
+        <li>统计成本时同时记录输入、缓存命中与输出 token。</li>
+      </ul>
+      <h2>流式输出与失败结束</h2>
+      <div class="code-block"><div class="code-header"><span>PYTHON</span><button class="copy-button" type="button">复制</button></div><pre><code>stream = client.responses.create(
+    model="deepseek-flash",
+    input="给出一份五步代码审查清单。",
+    stream=True,
+)
+
+for event in stream:
+    if event.type == "response.output_text.delta":
+        print(event.delta, end="", flush=True)
+    elif event.type in {"response.completed", "response.incomplete", "response.failed"}:
+        print(f"\\n\\nfinished: {event.type}")
+</code></pre></div>
+      <p>DeepSeek 的 Responses 流以 completed、incomplete 或 failed 结束，不发送 <code>data: [DONE]</code>。客户端应按语义事件判断完成状态。</p>
+      <h2>密钥与数据边界</h2>
+      <p>使用环境变量 <code>DEEPSEEK_API_KEY</code>，为项目创建独立 Key，并阅读供应商的数据、日志和计费政策。第三方模型服务会接收你发送的代码与上下文；涉及公司资产时，先确认组织允许。</p>
+    `
+  },
+  {
+    id: "github-cli-codex",
+    title: "GitHub CLI × Codex：从 Issue 到 Pull Request",
+    description: "让 Codex 通过 gh 读取真实 Issue、创建分支、提交改动、发起 PR 并检查 CI，而不是凭描述猜需求。",
+    category: "github",
+    tag: "CLI",
+    read: 7,
+    date: "2026-12-07",
+    featured: true,
+    keywords: ["GitHub CLI", "gh", "Issue", "Pull Request", "Codex", "代码审查", "CI"],
+    sources: [
+      { label: "GitHub · CLI manual", url: "https://cli.github.com/manual/" },
+      { label: "GitHub · Pull requests", url: "https://docs.github.com/en/pull-requests" }
+    ],
+    html: `
+      <h2>为什么让 Codex 用 gh</h2>
+      <p>GitHub CLI 把仓库、Issue、PR、Actions 和认证变成可执行命令。Codex 可以直接读取真实任务与失败日志，减少“根据一段二手描述猜代码”的偏差。</p>
+      <div class="callout"><span class="callout-icon">!</span><p>让 Codex 使用已经登录的 <code>gh</code>，不要把 GitHub Token 粘贴到提示词。提交、推送、创建 PR 等外部写操作仍应先查看计划与 diff。</p></div>
+      <h2>一次登录，检查权限</h2>
+      <div class="code-block"><div class="code-header"><span>TERMINAL</span><button class="copy-button" type="button">复制</button></div><pre><code>winget install --id GitHub.cli --source winget
+gh auth login
+gh auth status
+</code></pre></div>
+      <p>推荐 HTTPS 与系统凭据存储。工作账号和个人账号需要分开时，使用不同环境或明确切换 <code>gh auth switch</code>，不要在同一个终端里混用。</p>
+      <h2>Issue 驱动的 Codex 任务</h2>
+      <div class="code-block"><div class="code-header"><span>PROMPT</span><button class="copy-button" type="button">复制</button></div><pre><code>使用 gh 读取 Issue #42 的标题、正文和评论。
+先总结验收标准与未决问题，不要立即修改代码。
+然后检查相关文件和现有测试，给出 3–5 步实现计划。
+确认后创建 codex/issue-42-&lt;short-name&gt; 分支。
+实现、运行相关测试并审查 diff，最后发起 PR。
+PR 描述必须包含变更、验证命令和已知风险。</code></pre></div>
+      <h2>常用命令</h2>
+      <table class="comparison-table">
+        <thead><tr><th>目的</th><th>命令</th></tr></thead>
+        <tbody>
+          <tr><td>查看当前仓库</td><td><code>gh repo view --web</code></td></tr>
+          <tr><td>读取 Issue</td><td><code>gh issue view 42 --comments</code></td></tr>
+          <tr><td>列出待处理 PR</td><td><code>gh pr list --state open</code></td></tr>
+          <tr><td>检出 PR 分支</td><td><code>gh pr checkout 18</code></td></tr>
+          <tr><td>创建 PR</td><td><code>gh pr create --fill</code></td></tr>
+          <tr><td>查看检查状态</td><td><code>gh pr checks 18</code></td></tr>
+          <tr><td>查看失败日志</td><td><code>gh run view --log-failed</code></td></tr>
+        </tbody>
+      </table>
+      <h2>推荐的协作闭环</h2>
+      <ol class="step-list">
+        <li><strong>读取：</strong>Issue、评论、关联 PR、最近提交和相关代码。</li>
+        <li><strong>澄清：</strong>把验收标准与未知项写清楚，不自行补造业务规则。</li>
+        <li><strong>实现：</strong>小步提交，避免在同一分支混入无关格式化。</li>
+        <li><strong>验证：</strong>运行项目真实检查，并确认远端 CI 通过。</li>
+        <li><strong>审阅：</strong>Codex 可给风险清单，但最终合并仍需人类确认。</li>
+      </ol>
+      <h2>PR 描述模板</h2>
+      <div class="code-block"><div class="code-header"><span>PULL REQUEST</span><button class="copy-button" type="button">复制</button></div><pre><code>## 变更
+- 修复设置页导出失败时的错误提示。
+
+## 验证
+- npm test -- settings-export
+- npm run typecheck
+- 手动验证空数据与异常存储
+
+## 风险
+- 导入格式保持兼容，未迁移旧 JSON。
+
+Closes #42
+</code></pre></div>
+      <p>仓库中的 <code>AGENTS.md</code> 应写清测试命令、目录边界和 PR 要求。这样不必在每个 Issue 里重复同样的工程约定。</p>
+    `
+  },
+  {
+    id: "github-actions-validation",
+    title: "GitHub Actions 当作 AI 代码的验收层",
+    description: "把测试、类型检查和构建放在可信 CI 中运行，让 AI 的“本地通过”变成可重复的远端证据。",
+    category: "github",
+    tag: "Actions",
+    read: 6,
+    date: "2026-12-07",
+    keywords: ["GitHub Actions", "CI", "测试", "Secrets", "权限", "Pull Request"],
+    sources: [
+      { label: "GitHub · Actions", url: "https://docs.github.com/en/actions" },
+      { label: "GitHub · Actions secrets", url: "https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions" }
+    ],
+    html: `
+      <h2>AI 代码需要第二双眼睛</h2>
+      <p>代理说“测试通过”可能只代表一条命令退出码为 0。可信的 Actions 工作流在干净环境中重新安装依赖、运行检查和构建，能发现本地缓存、未提交文件或平台差异。</p>
+      <h2>最小 Node.js CI</h2>
+      <div class="code-block"><div class="code-header"><span>.github/workflows/ci.yml</span><button class="copy-button" type="button">复制</button></div><pre><code>name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+</code></pre></div>
+      <p>检查顺序应从快而确定的任务开始：lint、类型检查、单元测试、构建。昂贵测试可以按影响范围或标签触发，但不能因为“AI 应该懂”就省略。</p>
+      <h2>权限与密钥</h2>
+      <table class="comparison-table">
+        <thead><tr><th>做法</th><th>原因</th></tr></thead>
+        <tbody>
+          <tr><td>默认 <code>permissions: contents: read</code></td><td>只给任务真正需要的权限</td></tr>
+          <tr><td>敏感值放 Actions Secrets</td><td>日志会打印命令与部分环境，不能把密钥硬编码</td></tr>
+          <tr><td>云发布优先使用 OIDC</td><td>避免长期云访问密钥</td></tr>
+          <tr><td>第三方 Action 评估来源</td><td>高权限工作流中，依赖链也是攻击面</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><span class="callout-icon">!</span><p>来自 Fork 的 PR 默认不应获得仓库 Secrets。不要让不受信任代码运行拥有写权限或生产凭据的工作流。</p></div>
+      <h2>让 Codex 根据失败日志修复</h2>
+      <div class="code-block"><div class="code-header"><span>PROMPT</span><button class="copy-button" type="button">复制</button></div><pre><code>使用 gh 查看当前 PR 失败的 Actions 运行。
+读取失败步骤的完整日志，区分环境问题、测试失败与真实代码缺陷。
+先解释根因，再做最小修复。
+禁止通过删除测试、跳过测试或扩大忽略规则让 CI 变绿。
+修复后重新运行同一检查，并报告退出码。</code></pre></div>
+      <h2>合并前看什么</h2>
+      <ul>
+        <li>必需检查全部通过，且运行的是最新提交。</li>
+        <li>PR diff 没有密钥、调试日志和无关改动。</li>
+        <li>新增行为有对应测试，失败路径也覆盖。</li>
+        <li>部署工作流只在正确分支与环境中运行。</li>
+        <li>需要人工批准的步骤没有被自动化绕过。</li>
+      </ul>
+      <p>CI 是验收层，不是装饰。只有检查能失败、失败会阻止合并、日志足以定位问题时，它才真正提供可信证据。</p>
+    `
+  },
   {
     id: "codex-tour",
     title: "Codex 全景：先选对工作面",
@@ -715,7 +1023,7 @@ Write-Output "Backup: $backup"
     id: "workflow-deploy",
     title: "静态知识站部署到 GitHub Pages",
     description: "从仓库结构、Pages 设置到发布检查，理解本站如何持续更新。",
-    category: "workflow",
+    category: "github",
     tag: "部署",
     read: 6,
     date: "2026-12-01",

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173f32">
-  <meta name="description" content="applicableai.notes：关于 Codex、OpenAI API、CCSwitch 与 AI 工作流的实用知识笔记。">
+  <meta name="description" content="applicableai.notes：关于 Codex、OpenAI API、DeepSeek、CCSwitch、GitHub 与 AI 工作流的实用知识笔记。">
   <meta property="og:title" content="applicableai.notes">
   <meta property="og:description" content="把零散的 AI 工具，整理成可复用的能力。">
   <meta property="og:type" content="website">
@@ -84,9 +84,10 @@
         <p class="sidebar-label sidebar-label-spaced">专题</p>
         <nav class="topic-nav" aria-label="专题筛选">
           <button class="topic-link" type="button" data-filter="codex"><span class="topic-dot codex"></span>Codex <span class="topic-count">05</span></button>
-          <button class="topic-link" type="button" data-filter="api"><span class="topic-dot api"></span>API <span class="topic-count">05</span></button>
-          <button class="topic-link" type="button" data-filter="ccswitch"><span class="topic-dot ccswitch"></span>CCSwitch <span class="topic-count">03</span></button>
-          <button class="topic-link" type="button" data-filter="workflow"><span class="topic-dot workflow"></span>工作流 <span class="topic-count">04</span></button>
+          <button class="topic-link" type="button" data-filter="api"><span class="topic-dot api"></span>API <span class="topic-count">06</span></button>
+          <button class="topic-link" type="button" data-filter="ccswitch"><span class="topic-dot ccswitch"></span>CCSwitch <span class="topic-count">04</span></button>
+          <button class="topic-link" type="button" data-filter="workflow"><span class="topic-dot workflow"></span>工作流 <span class="topic-count">03</span></button>
+          <button class="topic-link" type="button" data-filter="github"><span class="topic-dot github"></span>GitHub <span class="topic-count">03</span></button>
         </nav>
 
         <div class="sidebar-note">
@@ -104,7 +105,7 @@
           <div class="hero-copy">
             <div class="eyebrow"><span></span> Applied AI Field Notes</div>
             <h1>把零散的工具，<br>变成<span class="marker">可复用</span>的能力。</h1>
-            <p class="hero-lead">关于 Codex、OpenAI API、CCSwitch 和 AI 工作流的实践笔记。少一点收藏，多一点真正跑通的流程。</p>
+            <p class="hero-lead">关于 Codex、OpenAI API、DeepSeek、CCSwitch、GitHub 和 AI 工作流的实践笔记。少一点收藏，多一点真正跑通的流程。</p>
             <div class="hero-actions">
               <a class="button button-primary" href="#library" data-route="home">
                 开始探索
@@ -116,9 +117,9 @@
               </button>
             </div>
             <div class="hero-stats" aria-label="知识库概况">
-              <div><strong>17</strong><span>实践笔记</span></div>
-              <div><strong>04</strong><span>学习路径</span></div>
-              <div><strong>17</strong><span>代码示例</span></div>
+              <div><strong>21</strong><span>实践笔记</span></div>
+              <div><strong>05</strong><span>专题路线</span></div>
+              <div><strong>27</strong><span>代码示例</span></div>
             </div>
           </div>
 
@@ -193,7 +194,16 @@
               </span>
               <strong>搭建 AI 工作流</strong>
               <span>让提示词、上下文和验证形成闭环。</span>
-              <em>4 篇笔记 →</em>
+              <em>3 篇笔记 →</em>
+            </button>
+            <button class="map-card map-github" type="button" data-filter="github">
+              <span class="map-index">05 / GITHUB</span>
+              <span class="map-icon">
+                <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 5a11 11 0 0 0-3.5 21.4c.55.1.75-.24.75-.53v-2.1c-3.05.66-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.6-1.22-1.6-1-.68.08-.67.08-.67 1.1.08 1.69 1.13 1.69 1.13.98 1.68 2.58 1.2 3.2.92.1-.72.39-1.2.7-1.48-2.44-.28-5-1.22-5-5.43 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.1-2.9 0 0 .92-.3 3.02 1.13A10.5 10.5 0 0 1 16 10.1c.94 0 1.88.13 2.76.37 2.1-1.42 3.02-1.13 3.02-1.13.59 1.5.21 2.62.1 2.9.7.77 1.13 1.75 1.13 2.95 0 4.22-2.57 5.15-5.02 5.42.4.34.75 1.01.75 2.04v3.02c0 .3.2.64.76.53A11 11 0 0 0 16 5Z"></path></svg>
+              </span>
+              <strong>把交付接进 GitHub</strong>
+              <span>Issue、PR、Actions 与 Pages 的协作闭环。</span>
+              <em>3 篇笔记 →</em>
             </button>
           </div>
         </section>
@@ -210,6 +220,7 @@
               <button class="filter-chip" type="button" data-filter="api">API</button>
               <button class="filter-chip" type="button" data-filter="ccswitch">CCSwitch</button>
               <button class="filter-chip" type="button" data-filter="workflow">工作流</button>
+              <button class="filter-chip" type="button" data-filter="github">GitHub</button>
             </div>
           </div>
           <div class="article-grid" id="article-grid" aria-live="polite"></div>
@@ -262,6 +273,15 @@
                   <small>CCSwitch · 配置备份 · 故障排查</small>
                 </div>
                 <button type="button" aria-label="查看 CCSwitch 学习路径" data-filter="ccswitch">→</button>
+              </article>
+              <article class="path-mini" data-mini-path="deepseek">
+                <span>04</span>
+                <div>
+                  <p>DEEPSEEK × CODEX</p>
+                  <h3>切换模型供应</h3>
+                  <small>原生 Responses · CCSwitch · 回滚</small>
+                </div>
+                <button type="button" aria-label="查看 DeepSeek 集成路径" data-open-article="deepseek-codex-ccswitch">→</button>
               </article>
               <div class="principles-note">
                 <span>三条原则</span>
@@ -340,7 +360,7 @@
       <p>记录 AI 工具真正可用的那一面。</p>
     </div>
     <div class="footer-links">
-      <div><span>专题</span><a href="#library" data-filter-link="codex" data-route="home">Codex</a><a href="#library" data-filter-link="api" data-route="home">API</a><a href="#library" data-filter-link="ccswitch" data-route="home">CCSwitch</a></div>
+      <div><span>专题</span><a href="#library" data-filter-link="codex" data-route="home">Codex</a><a href="#library" data-filter-link="api" data-route="home">API</a><a href="#library" data-filter-link="ccswitch" data-route="home">CCSwitch</a><a href="#library" data-filter-link="github" data-route="home">GitHub</a></div>
       <div><span>官方资料</span><a href="https://developers.openai.com/codex/" target="_blank" rel="noreferrer">OpenAI Codex</a><a href="https://developers.openai.com/api/docs/" target="_blank" rel="noreferrer">OpenAI API</a><a href="https://github.com/farion1231/cc-switch" target="_blank" rel="noreferrer">CCSwitch</a></div>
     </div>
     <div class="footer-bottom"><span>© 2026 applicableai.notes</span><span>Built for practice, not collection.</span></div>
@@ -355,10 +375,10 @@
       </div>
       <div class="search-hints">
         <span>快速开始</span>
-        <button type="button" data-search-term="Codex">Codex</button>
+        <button type="button" data-search-term="DeepSeek">DeepSeek</button>
+        <button type="button" data-search-term="GitHub">GitHub</button>
         <button type="button" data-search-term="API Key">API Key</button>
         <button type="button" data-search-term="切换">切换供应商</button>
-        <button type="button" data-search-term="测试">测试与验证</button>
       </div>
       <div class="search-results" id="search-results"></div>
       <div class="search-footer"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></div>
